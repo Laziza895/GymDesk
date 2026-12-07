@@ -27,20 +27,24 @@ Browser version: open gymdesk.html in any web browser. You can try it with the "
 ## Screenshots
 Sign up (with an invalid input):
 
-![Sign up](screenshots/signup.png)
+<img width="408" height="764" alt="Screenshot 2026-12-07 at 18 06 50" src="https://github.com/user-attachments/assets/ede4c8de-de57-4fde-b2bc-75576a161d95" />
 
 Buying a membership:
 
-![Balance](screenshots/balance.png)
+<img width="535" height="475" alt="Screenshot 2026-12-07 at 18 07 04" src="https://github.com/user-attachments/assets/d827debd-a74c-40b7-8e4c-9a0956469768" />
+
 
 My streak and check-in:
 
-![Streak](screenshots/streak.png)
+<img width="533" height="404" alt="Screenshot 2026-12-07 at 18 07 22" src="https://github.com/user-attachments/assets/591c05ae-226f-4433-9941-7a474b8b663a" />
+
 
 BMI and coaches:
 
-![Gym guide](screenshots/guide.png)
+<img width="533" height="495" alt="Screenshot 2026-12-07 at 18 08 00" src="https://github.com/user-attachments/assets/857d909f-8e14-4331-b9d7-4422913dd481" />
+
 
 Browser version:
 
-![Browser version](screenshots/web_streak.png)
+<img width="536" height="414" alt="Screenshot 2026-12-07 at 18 08 12" src="https://github.com/user-attachments/assets/eb47095d-b6e8-46d1-9163-bd8543635b45" />
+
