@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GymDesk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly front desk — hand-drawn, calm, clear numbers.
+   IDEA: the GymDesk cover: cream paper, sketchy sky-blue loop, brown ink.
+   PICTURE: the working app; streak weeks as blue/brown bars.
+   COLOUR and TYPE: cream ground, sky blue #a7cdee, beige #ebe5d6, brown ink #463a30; Alegreya Sans.
+   LAYOUT: blue top band with member card, nav row, one calm content panel. */
+:root{color-scheme:light dark;
+--bg:light-dark(#fdfcf3,#1d1915);--panel:light-dark(#fff,#272220);--ink:light-dark(#463a30,#f1ead9);
+--mute:light-dark(#7b6d60,#b9ad9c);--line:light-dark(#e3dccb,#3a332d);--beige:light-dark(#ebe5d6,#342d27);
+--sky:light-dark(#a7cdee,#2c4a66);--blue:light-dark(#4f8fca,#8cc0ec);--brown:light-dark(#7a5a40,#c9a57f);
+--red:light-dark(#b4472e,#ec8a72);--ok:light-dark(#3f7d4e,#7fc792)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Alegreya Sans",system-ui,sans-serif;font-weight:800;line-height:1.05;margin:0}
+h1{font-size:clamp(36px,6vw,52px);letter-spacing:.02em}h2{font-size:32px;text-wrap:balance}h3{font-size:22px}
+.top{background:var(--sky);color:var(--ink);padding:clamp(20px,3vw,36px) max(5vw,16px) 0;border-bottom:3px dashed var(--brown)}
+.topin{max-width:1100px;margin:auto;display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-end;padding-bottom:20px}
+.top p{margin:4px 0 0;font-weight:600}
+.card{background:var(--bg);border:2px solid var(--ink);border-radius:18px;padding:14px 18px;min-width:240px;box-shadow:4px 4px 0 var(--brown)}
+.card .num{font-size:28px}.card small{color:var(--mute);display:block}
+nav{max-width:1100px;margin:auto;display:flex;gap:4px;overflow-x:auto}
+nav button{flex:none;background:transparent;color:var(--ink);border:0;border-radius:12px 12px 0 0;padding:12px 16px;font:700 16px "Alegreya Sans",sans-serif;min-height:44px;cursor:pointer}
+nav button.on{background:var(--bg)}
+nav button:hover{text-decoration:underline}
+main{max-width:1100px;margin:auto;padding:28px max(5vw,16px) 60px}
+.panel{background:var(--panel);border:1.5px solid var(--line);border-radius:20px;padding:clamp(18px,3vw,32px)}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin-top:18px}
+.kv div{background:var(--beige);border-radius:14px;padding:12px 14px}
+.kv span{display:block;color:var(--mute);font-size:14px}.kv b{font-size:19px}
+label{display:block;font-weight:700;font-size:15px;margin:14px 0 6px}
+input,select{width:100%;font:16px "Alegreya Sans",sans-serif;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);min-height:44px}
+input:focus,select:focus,button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.btn{font:700 16px "Alegreya Sans",sans-serif;border:0;border-radius:12px;padding:11px 20px;min-height:44px;cursor:pointer;background:var(--ink);color:var(--bg)}
+.btn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.btn.blue{background:var(--blue);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;align-items:center}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{font:700 15px "Alegreya Sans",sans-serif;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:9px 16px;min-height:44px;cursor:pointer}
+.seg button.on{background:var(--sky);border-color:var(--ink)}
+.msg{margin-top:16px;padding:12px 14px;border-radius:12px;background:var(--beige)}
+.msg.bad{color:var(--red);border-left:4px solid var(--red)}.msg.good{color:var(--ok);border-left:4px solid var(--ok)}
+.err{color:var(--red);font-size:14px;margin-top:4px;min-height:1px}
+.big{font-size:clamp(56px,9vw,88px)}
+.muted{color:var(--mute)}
+.wk{display:grid;grid-template-columns:70px minmax(0,1fr) 70px;gap:12px;align-items:center;margin:10px 0}
+.bar{height:22px;background:var(--beige);border-radius:8px;position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:8px;transition:width .4s}
+.bar .goal{position:absolute;top:0;bottom:0;left:calc(3/7*100%);border-left:2px dashed var(--brown)}
+.now{color:var(--blue);font-weight:800}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:12px 8px;border-bottom:1px solid var(--line)}
+th{font-size:14px;color:var(--mute);font-weight:700}
+td.r,th.r{text-align:right;white-space:nowrap}
+.coach{background:var(--beige);border-radius:16px;padding:16px;display:flex;gap:14px;align-items:center}
+.av{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;color:#fff;font:800 20px "Alegreya Sans",sans-serif}
+.slots{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));margin-top:12px}
+.slot{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:14px;padding:14px;text-align:left;cursor:pointer;font:700 17px "Alegreya Sans",sans-serif;min-height:44px}
+.slot small{display:block;font-weight:400;color:var(--mute);font-size:14px}
+.slot.mine{border:2px solid var(--blue);background:var(--sky)}
+.scale{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:18px 0 6px;position:relative}
+.scale span{flex:1}.pin{position:absolute;top:-6px;width:4px;height:26px;background:var(--ink);border-radius:2px}
+.scalelab{display:flex;justify-content:space-between;font-size:14px;color:var(--mute)}
+.auth{max-width:460px;margin:auto}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:999px;font-weight:700;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.show{opacity:1}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:600px){.wk{grid-template-columns:56px minmax(0,1fr) 56px}table{font-size:14px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="topin">
+    <div><h1>GYMDESK</h1><p id="sub">Fitness club management system</p></div>
+    <div class="card" id="mcard" hidden></div>
+  </div>
+  <nav id="nav" hidden></nav>
+</header>
+<main id="app"></main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const KEY='gymTracker.members';
+const SLOTS=["07:00 - 09:00","09:00 - 11:00","12:00 - 14:00","16:00 - 18:00","18:00 - 20:00","20:00 - 22:00"];
+const MONTHS=[1,3,6,12],PRICES=[1200000,3450000,6600000,12000000];
+const COACHES=[
+ {fullName:"Sara Kim",field:"Lose weight",years:6,gender:"Female",age:29},
+ {fullName:"Henry Collins",field:"Lose weight",years:2,gender:"Male",age:24},
+ {fullName:"Alex Morgan",field:"Build muscle",years:10,gender:"Male",age:38},
+ {fullName:"Emily Parker",field:"Build muscle",years:4,gender:"Female",age:27},
+ {fullName:"Lily Thompson",field:"Stay fit",years:5,gender:"Female",age:30},
+ {fullName:"Oliver Parker",field:"Stay fit",years:3,gender:"Male",age:26}];
+const LEVELS=["Beginner","Intermediate","Advanced"],GOALS=["Lose weight","Build muscle","Stay fit"];
+const PLATE=["#7fb3e0","#4f8fca","#b08a5e","#7a5a40"];
+
+let members=[],cur=-1,view='profile',authTab='login',coachPref=3,flash=null,zone=null;
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sum=n=>Math.round(n).toLocaleString('en-US').replace(/,/g,' ')+' sum';
+const $=id=>document.getElementById(id);
+const app=$('app');
+
+function newMember(o){return Object.assign({fullName:'',password:'',age:18,streak:0,goal:'Stay fit',sportActivity:'Beginner',height:170,weight:65,gender:'Male',weekVisits:[0,0,0,0],currentWeek:0,balance:15000000,bookedSlot:'',cashback:0,membershipMonths:0},o)}
+function loadData(){try{const r=localStorage.getItem(KEY);if(r)members=JSON.parse(r).map(newMember)}catch(e){members=[]}}
+function saveData(){try{localStorage.setItem(KEY,JSON.stringify(members))}catch(e){}}
+const findMember=n=>members.findIndex(m=>m.fullName===n);
+function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),1800)}
+function calculateBMI(w,h){const m=h/100;return Math.round(w/(m*m)*10)/10}
+function bmiCategory(b){return b<18.5?'Underweight':b<25?'Normal weight':b<30?'Overweight':'Obese'}
+const totalVisits=m=>m.weekVisits.reduce((a,b)=>a+b,0);
+const countBooked=b=>members.filter(m=>m.bookedSlot===b).length;
+const hasBooking=m=>m.bookedSlot&&m.bookedSlot!=='None';
+const msgHtml=()=>flash?`<div class="msg ${flash.k||''}">${flash.h}</div>`:'';
+function say(h,k){flash={h,k};render();flash=null}
+
+/* ---------- AUTH ---------- */
+function authView(){
+  const f=authTab==='login'?`
+   <form id="fLogin" novalidate>
+    <label for="lName">Full name</label><input id="lName" autocomplete="username" required>
+    <label for="lPass">Password</label><input id="lPass" type="password" autocomplete="current-password" required>
+    <div class="row"><button class="btn">Log in</button><button type="button" class="btn alt" id="demo">Try a demo account</button></div>
+   </form>`:`
+   <form id="fSign" novalidate>
+    <label for="sName">Full name</label><input id="sName" required>
+    <div class="grid">
+     <div><label for="sAge">Age</label><input id="sAge" type="text" inputmode="numeric"><div class="err" id="eAge"></div></div>
+     <div><label for="sGender">Gender</label><select id="sGender"><option>Male</option><option>Female</option></select></div>
+     <div><label for="sW">Weight (kg)</label><input id="sW" type="text" inputmode="decimal"><div class="err" id="eW"></div></div>
+     <div><label for="sH">Height (cm)</label><input id="sH" type="text" inputmode="decimal"><div class="err" id="eH"></div></div>
+     <div><label for="sLvl">Sport activity</label><select id="sLvl">${LEVELS.map(l=>`<option>${l}</option>`).join('')}</select></div>
+     <div><label for="sGoal">Your goal</label><select id="sGoal">${GOALS.map(l=>`<option>${l}</option>`).join('')}</select></div>
+    </div>
+    <label for="sPass">Create password</label><input id="sPass" type="password" autocomplete="new-password">
+    <div class="err" id="eAll"></div>
+    <div class="row"><button class="btn">Create account</button></div>
+   </form>`;
+  return `<div class="panel auth">
+   <div class="seg" role="tablist"><button data-tab="login" class="${authTab==='login'?'on':''}">Log in</button><button data-tab="signup" class="${authTab==='signup'?'on':''}">Sign up</button></div>
+   <h2 style="margin-top:20px">${authTab==='login'?'Welcome back':'Create account'}</h2>
+   ${f}${msgHtml()}</div>`;
+}
+function num(id,min,max,err){const v=parseFloat($(id).value);const ok=!isNaN(v)&&v>=min&&v<=max;$(err).textContent=ok?'':`Please enter a number from ${min} to ${max}.`;return ok?v:null}
+
+/* ---------- MEMBER VIEWS ---------- */
+const V={
+ profile(m){return `<div class="panel"><h2>Your profile</h2>
+  <div class="kv">${[['Name',m.fullName],['Age',m.age],['Gender',m.gender],['Weight',m.weight+' kg'],['Height',m.height+' cm'],['Level',m.sportActivity],['Goal',m.goal],['Streak',m.streak+' days']].map(([k,v])=>`<div><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div></div>`},
+
+ edit(m){return `<div class="panel"><h2>Edit profile</h2><form id="fEdit" novalidate><div class="grid">
+  <div><label for="eAgeI">Age</label><input id="eAgeI" type="text" inputmode="numeric" value="${m.age}"><div class="err" id="eA"></div></div>
+  <div><label for="eWI">Weight (kg)</label><input id="eWI" type="text" inputmode="decimal" value="${m.weight}"><div class="err" id="eWe"></div></div>
+  <div><label for="eHI">Height (cm)</label><input id="eHI" type="text" inputmode="decimal" value="${m.height}"><div class="err" id="eHe"></div></div>
+  <div><label for="eLvl">Sport activity</label><select id="eLvl">${LEVELS.map(l=>`<option ${l===m.sportActivity?'selected':''}>${l}</option>`).join('')}</select></div>
+  <div><label for="eGoal">Goal</label><select id="eGoal">${GOALS.map(l=>`<option ${l===m.goal?'selected':''}>${l}</option>`).join('')}</select></div>
+  <div><label for="ePass">New password</label><input id="ePass" type="password" placeholder="Leave empty to keep"></div>
+  </div><div class="row"><button class="btn">Save changes</button></div></form>${msgHtml()}</div>`},
+
+ balance(m){return `<div class="grid">
+  <div class="panel"><span class="muted">Your balance</span><div class="num big">${sum(m.balance).replace(' sum','')}</div><span class="muted">sum</span>
+   <div class="kv"><div><span>Streak bonus earned</span><b>${sum(m.cashback)}</b></div><div><span>Membership</span><b>${m.membershipMonths?m.membershipMonths+' month(s) left':'None'}</b></div></div></div>
+  <div class="panel"><h2>Buy membership</h2><table><thead><tr><th>Period</th><th class="r">Price</th><th class="r">You save</th><th></th></tr></thead><tbody>
+  ${MONTHS.map((mo,k)=>{const b=mo*PRICES[0]-PRICES[k];return `<tr><td>${mo} month(s)</td><td class="r">${sum(PRICES[k])}</td><td class="r">${b>0?sum(b):'–'}</td><td class="r"><button class="btn blue" data-buy="${k}">Buy</button></td></tr>`}).join('')}
+  </tbody></table>${msgHtml()}</div></div>`},
+
+ streak(m){const t=totalVisits(m);return `<div class="grid">
+  <div class="panel"><span class="muted">Current streak</span><div class="num big">${m.streak}</div><span class="muted">days</span>
+   <div class="kv"><div><span>Total visits this month</span><b>${t} / 12</b></div></div>
+   <div class="row"><button class="btn" id="checkin">Check in — I'm at the gym today</button><button class="btn alt" id="finish">Finish this week</button></div>${msgHtml()}</div>
+  <div class="panel"><h3>This month</h3><p class="muted" style="margin:4px 0 8px">Dashed line = 3 visits</p>
+   ${m.weekVisits.map((v,w)=>`<div class="wk"><span class="${w===m.currentWeek?'now':''}">Week ${w+1}</span><div class="bar"><i style="width:${v/7*100}%;background:${PLATE[w]}"></i><span class="goal"></span></div><span class="${w===m.currentWeek?'now':''}">${v} visit${v===1?'':'s'}</span></div>`).join('')}
+   <h3 style="margin-top:22px">Rules</h3><ul class="muted" style="padding-left:20px">
+   <li>3+ visits every week of the month: 45 000 sum back per week (180 000)</li>
+   <li>12+ visits in the month: 30 000 sum back per week (120 000)</li>
+   <li>Less than 12 visits in a month: no cashback, streak is lost</li>
+   <li>At most 7 check-ins per week; membership needed</li></ul></div></div>`},
+
+ guide(m){const b=calculateBMI(m.weight,m.height),c=bmiCategory(b);const pos=Math.max(0,Math.min(100,(b-15)/(35-15)*100));
+  let list=COACHES.filter(k=>k.field===m.goal&&(coachPref===3||(coachPref===1?k.gender==='Male':k.gender==='Female'))),note='';
+  if(!list.length){note='No coach matches that preference, so here are all coaches for your goal:';list=COACHES.filter(k=>k.field===m.goal)}
+  return `<div class="grid">
+  <div class="panel"><span class="muted">Your BMI</span><div class="num big">${b}</div><h3>${c}</h3>
+   <div class="scale"><span style="background:#a7cdee"></span><span style="background:#4f8fca"></span><span style="background:#c9a57f"></span><span style="background:#7a5a40"></span><i class="pin" style="left:calc(${pos}% - 2px)"></i></div>
+   <div class="scalelab"><span>15</span><span>18.5</span><span>25</span><span>30</span><span>35</span></div>
+   <p class="muted">Based on ${m.weight} kg and ${m.height} cm. Update these in Edit profile.</p></div>
+  <div class="panel"><h2>Coaches for you</h2><p class="muted" style="margin:4px 0 12px">Goal: ${esc(m.goal)}</p>
+   <div class="seg">${[['1','Male'],['2','Female'],['3','No preference']].map(([v,l])=>`<button data-pref="${v}" class="${coachPref==v?'on':''}">${l}</button>`).join('')}</div>
+   ${note?`<p class="msg">${note}</p>`:''}
+   <div class="grid" style="margin-top:14px">${list.map(k=>`<div class="coach"><div class="av" style="background:${k.gender==='Female'?'#b08a5e':'#4f8fca'}">${esc(k.fullName.split(' ').map(x=>x[0]).join(''))}</div><div><b>${esc(k.fullName)}</b><div class="muted" style="font-size:14px">${k.years} yrs experience · ${k.gender} · ${k.age}</div></div></div>`).join('')}</div></div></div>`},
+
+ book(m){
+  if(!m.membershipMonths)return `<div class="panel"><h2>Book a gym session</h2><p class="msg bad">You need a membership to book a session.</p><div class="row"><button class="btn" data-go="balance">Buy a membership</button></div></div>`;
+  const z=m.gender==='Female'?(zone||'General gym'):'General gym';
+  return `<div class="panel"><h2>Book a gym session</h2>
+   <div class="kv"><div><span>Your booking</span><b>${hasBooking(m)?esc(m.bookedSlot):'None'}</b></div></div>
+   ${hasBooking(m)?`<div class="row"><button class="btn alt" id="cancel">Cancel my booking</button></div>`:''}
+   ${m.gender==='Female'?`<label>Zone</label><div class="seg">${['General gym','FemaleFit zone'].map(x=>`<button data-zone="${x}" class="${x===z?'on':''}">${x==='FemaleFit zone'?'FemaleFit zone (women only)':x}</button>`).join('')}</div>`:''}
+   <label>Time slots — ${z}</label>
+   <div class="slots">${SLOTS.map(s=>{const b=s+' | '+z,n=countBooked(b);return `<button class="slot ${m.bookedSlot===b?'mine':''}" data-slot="${s}">${s}<small>${m.bookedSlot===b?'Your booking':n+' booked'}</small></button>`}).join('')}</div>
+   ${msgHtml()}</div>`}
+};
+const NAV=[['profile','My profile'],['edit','Edit profile'],['balance','Balance'],['streak','My streak'],['guide','My gym guide'],['book','Book a session'],['logout','Log out']];
+
+function render(){
+  const m=members[cur];
+  $('nav').hidden=$('mcard').hidden=!m;
+  if(!m){$('sub').textContent="Fitness club management system";app.innerHTML=authView();return}
+  $('sub').textContent='Welcome back, '+m.fullName.toUpperCase()+'!';
+  $('mcard').innerHTML=`<small>Member</small><div class="num">${esc(m.fullName)}</div><small>${m.membershipMonths?m.membershipMonths+' month(s) membership':'No membership'} · Streak ${m.streak}</small>`;
+  $('nav').innerHTML=NAV.map(([k,l])=>`<button data-go="${k}" class="${k===view?'on':''}">${l}</button>`).join('');
+  app.innerHTML=V[view](m);
+}
+
+/* ---------- ACTIONS ---------- */
+function finishWeek(m){
+  const w=m.currentWeek;let h=`Week ${w+1} finished with ${m.weekVisits[w]} visit(s).`,k='';
+  m.currentWeek++;
+  if(m.currentWeek===4){
+    const t=totalVisits(m),consistent=m.weekVisits.every(v=>v>=3);let bonus=0;
+    h+=`<br><b>Month finished.</b> Total visits this month: ${t}.`;
+    if(consistent){bonus=45000*4;h+=` 3+ visits every week!`}else if(t>=12){bonus=30000*4;h+=` 12+ visits this month!`}
+    if(bonus>0){m.balance+=bonus;m.cashback+=bonus;h+=` ${sum(bonus)} cashback added to your balance.`;k='good'}
+    else{m.streak=0;h+=' Less than 12 visits. No cashback, and your streak is lost.';k='bad'}
+    if(m.membershipMonths>0){m.membershipMonths--;h+=` Membership months left: ${m.membershipMonths}.`}
+    m.weekVisits=[0,0,0,0];m.currentWeek=0;
+  }
+  saveData();say(h,k);
+}
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;const m=members[cur];
+  if(t.dataset.tab){authTab=t.dataset.tab;render();return}
+  if(t.id==='demo'){let i=findMember('Demo Member');
+    if(i<0){members.push(newMember({fullName:'Demo Member',password:'1234',age:21,gender:'Female',weight:58,height:165,sportActivity:'Intermediate',goal:'Build muscle',streak:7,weekVisits:[4,3,0,0],currentWeek:2,membershipMonths:3,balance:11550000}));saveData();i=members.length-1}
+    cur=i;view='profile';render();toast('Logged in as Demo Member');return}
+  if(t.dataset.go){if(t.dataset.go==='logout'){cur=-1;authTab='login';zone=null;render();toast('Logging out…');return}view=t.dataset.go;render();return}
+  if(!m)return;
+  if(t.dataset.buy!==undefined){const k=+t.dataset.buy;
+    if(m.balance>=PRICES[k]){m.balance-=PRICES[k];m.membershipMonths+=MONTHS[k];saveData();say(`Membership bought! You now have ${m.membershipMonths} month(s).`,'good')}
+    else say(`Not enough money. You need ${sum(PRICES[k]-m.balance)} more.`,'bad');return}
+  if(t.id==='checkin'){
+    if(!m.membershipMonths)say('You need a membership to check in. Buy one in Balance.','bad');
+    else if(m.weekVisits[m.currentWeek]>=7)say('You already checked in 7 times this week.','bad');
+    else{m.weekVisits[m.currentWeek]++;m.streak++;saveData();say(`Checked in! Visits this week: ${m.weekVisits[m.currentWeek]}`,'good')}return}
+  if(t.id==='finish'){finishWeek(m);return}
+  if(t.dataset.pref){coachPref=+t.dataset.pref;render();return}
+  if(t.dataset.zone){zone=t.dataset.zone;render();return}
+  if(t.dataset.slot){const z=m.gender==='Female'?(zone||'General gym'):'General gym';m.bookedSlot=t.dataset.slot+' | '+z;saveData();say('Booked: '+esc(m.bookedSlot),'good');return}
+  if(t.id==='cancel'){m.bookedSlot='None';saveData();say('Booking cancelled.','good');return}
+});
+
+document.addEventListener('submit',e=>{
+  e.preventDefault();const f=e.target;
+  if(f.id==='fLogin'){const i=findMember($('lName').value.trim());
+    if(i!==-1&&members[i].password===$('lPass').value){cur=i;view='profile';render();toast('Welcome back!')}
+    else say('Wrong name or password.','bad');return}
+  if(f.id==='fSign'){const name=$('sName').value.trim();
+    if(!name){$('eAll').textContent='Please enter your full name.';return}
+    if(findMember(name)!==-1){authTab='login';say('You already have an account! Please log in instead.','bad');return}
+    const age=num('sAge',10,100,'eAge'),w=num('sW',20,300,'eW'),h=num('sH',100,250,'eH'),p=$('sPass').value;
+    if(age===null||w===null||h===null)return;
+    if(!p||/\s/.test(p)){$('eAll').textContent='Create a password (no spaces).';return}
+    members.push(newMember({fullName:name,password:p,age:Math.round(age),gender:$('sGender').value,weight:w,height:h,sportActivity:$('sLvl').value,goal:$('sGoal').value}));
+    saveData();cur=members.length-1;view='profile';render();toast('Account created!');return}
+  if(f.id==='fEdit'){const m=members[cur];
+    const age=num('eAgeI',10,100,'eA'),w=num('eWI',20,300,'eWe'),h=num('eHI',100,250,'eHe');
+    if(age===null||w===null||h===null)return;
+    m.age=Math.round(age);m.weight=w;m.height=h;m.sportActivity=$('eLvl').value;m.goal=$('eGoal').value;
+    const p=$('ePass').value;if(p)m.password=p;
+    saveData();say('Saved!','good');}
+});
+
+loadData();render();
+}
+</script>
+</body>
+</html>
